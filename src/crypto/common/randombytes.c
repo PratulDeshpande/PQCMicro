@@ -9,6 +9,16 @@ int randombytes(uint8_t *buf, size_t n) {
     esp_fill_random(buf, n);
     return 0;
 }
+// Add support for RP2040 / RP2350, else fails on random number generation.
+#elif defined(ARDUINO_ARCH_RP2040) || defined(PICO_ON_DEVICE)
+#include "pico/rand.h"
+
+int randombytes(uint8_t *buf, size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        buf[i] = (uint8_t)(get_rand_32() & 0xff);
+    }
+    return 0;
+}
 
 #elif defined(ARDUINO)
 #include "Arduino.h"
